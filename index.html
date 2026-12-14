@@ -122,6 +122,9 @@ html{-webkit-text-size-adjust:100%}
 @media(max-height:520px) and (orientation:landscape){section{padding:56px 24px}#hero h1{font-size:clamp(34px,8vh,64px)}.genv{width:min(300px,52vh*1.45)}.gname{margin-top:8px}.gtxt{margin-bottom:6px}.person{gap:32px}.person,.person.flip{flex-direction:row}.person.flip{flex-direction:row-reverse}.frame{width:clamp(150px,34vh,240px)}}
 @media(min-width:1400px){.person,.fam,.venue,.tl{zoom:1.12}}
 @supports(padding:max(0px)){.dots{right:max(14px,env(safe-area-inset-right))}#mus{left:max(14px,env(safe-area-inset-left))}}
+#mus{display:none;place-items:center;padding:0}#mus.show{display:grid}#mus svg{width:20px;height:20px}#mus .x{display:none}#mus.off .w{display:none}#mus.off .x{display:block}
+@keyframes eq{50%{transform:scale(1.12)}}#mus:not(.off){animation:eq 1.6s ease-in-out infinite}
+#mus{bottom:max(14px,env(safe-area-inset-bottom));width:44px;height:44px}
 </style></head><body>
 <div id="gate" role="dialog" aria-label="নিমন্ত্রণ">
  <svg class="gmand" aria-hidden="true"><use href="#mand"/></svg>
@@ -236,14 +239,24 @@ html{-webkit-text-size-adjust:100%}
  <a class="btn rv" href="#hero">↑ আবার শুরু থেকে দেখুন</a>
 </section>
 
+<audio id="song" src="song.mp3" loop preload="none"></audio>
+<button id="mus" type="button" aria-label="গান চালু / বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><g class="w"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="x"><path d="M17 9l5 6M22 9l-5 6"/></g></svg></button>
 <script>
 const $=s=>document.querySelector(s),secs=[...document.querySelectorAll('section')];
+/* song */
+const song=$('#song'),mus=$('#mus');let wasOn=false;
+const SONG_START=0;   // seconds: change this to start the song from a different point
+function playSong(){song.volume=.85;try{song.currentTime=SONG_START}catch(e){}
+ mus.classList.add('show');
+ song.play().then(()=>mus.classList.remove('off')).catch(()=>mus.classList.add('off'))}
+mus.addEventListener('click',e=>{e.stopPropagation();if(song.paused){song.play().then(()=>mus.classList.remove('off')).catch(()=>{})}else{song.pause();mus.classList.add('off')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wasOn=!song.paused;song.pause()}else if(wasOn&&opened){song.play().catch(()=>{})}});
 /* opening gate */
 history.scrollRestoration='manual';scrollTo(0,0);
 const gate=$('#gate'),H=document.documentElement;
 if(matchMedia('(hover:none)').matches)$('#ghint').textContent='TOUCH TO OPEN';
 let opened=false;
-function openGate(){if(opened)return;opened=true;gate.classList.add('opening');
+function openGate(){if(opened)return;opened=true;playSong();gate.classList.add('opening');
  setTimeout(()=>{gate.classList.add('gone');H.classList.remove('lock');scrollTo(0,0)},650);
  setTimeout(()=>{gate.remove();sc()},2000)}
 gate.addEventListener('click',openGate);
